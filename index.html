@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vyom Shah - Backend &amp; Cloud Systems Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ============ DESIGN TOKENS ============
+     Theme: "Control Room", a single committed dark theme evoking an
+     infrastructure monitoring console: deep indigo-charcoal surfaces,
+     a warm signal-amber accent for primary actions/highlights, a cool
+     teal for secondary/status signalling, JetBrains Mono for data,
+     labels & nav, Big Shoulders Display (condensed/industrial) for
+     display type, Source Sans 3 for body copy.
+     Layout: fixed left rail nav (desktop) / top bar (mobile),
+     content column max-width ~760-980px per section. */
+  :root{
+    --bg:        #0f1420;
+    --bg-raised: #151c2b;
+    --surface:   #1a2235;
+    --surface-2: #202a40;
+    --border:    #2a3449;
+    --border-soft: #212b40;
+    --text:      #eef1f7;
+    --text-dim:  #aab3c5;
+    --text-faint:#6b7489;
+    --amber:     #f0a93e;
+    --amber-dim: #a8762c;
+    --teal:      #46d9c0;
+    --teal-dim:  #2b8f7f;
+    --danger:    #e8614f;
+    --font-display: "Big Shoulders Display", sans-serif;
+    --font-body: "Source Sans 3", -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
+    color-scheme: dark;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:17px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--amber);color:#1a1205;}
+  a{color:inherit;}
+  img{max-width:100%;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 32px;}
+  @media (max-width:640px){.wrap{padding:0 20px;}}
+
+  /* ---------- scrollbar (webkit) ---------- */
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:6px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--amber-dim);}
+
+  /* ============ NAV ============ */
+  .siderail{
+    position:fixed; top:0; left:0; bottom:0; width:92px;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:space-between; padding:28px 0 22px;
+    border-right:1px solid var(--border-soft);
+    background:rgba(15,20,32,.7); backdrop-filter:blur(8px);
+    z-index:100;
+  }
+  .siderail .mark{
+    font-family:var(--font-display); font-weight:800; font-size:26px;
+    color:var(--amber); letter-spacing:.02em; writing-mode:vertical-rl;
+    text-orientation:mixed; transform:rotate(180deg);
+  }
+  .siderail nav{display:flex; flex-direction:column; gap:22px; align-items:center;}
+  .siderail nav a{
+    font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em;
+    text-transform:uppercase; color:var(--text-faint); text-decoration:none;
+    writing-mode:vertical-rl; text-orientation:mixed; padding:4px 2px;
+    border-left:2px solid transparent; transition:color .2s, border-color .2s;
+  }
+  .siderail nav a:hover{color:var(--text);}
+  .siderail nav a.active{color:var(--amber); border-left-color:var(--amber);}
+  .siderail .status{
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(70,217,192,.18);}
+  .dot.pulse{animation:pulse 2.2s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(70,217,192,.18);}50%{box-shadow:0 0 0 6px rgba(70,217,192,.05);}}
+  .siderail .status span{
+    font-family:var(--font-mono); font-size:9.5px; color:var(--text-faint);
+    writing-mode:vertical-rl; letter-spacing:.06em;
+  }
+
+  .topbar{
+    display:none; position:fixed; top:0; left:0; right:0; height:58px;
+    background:rgba(15,20,32,.85); backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border-soft); z-index:100;
+    align-items:center; justify-content:space-between; padding:0 18px;
+  }
+  .topbar .mark{font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--amber);}
+  .topbar button{
+    background:none;border:1px solid var(--border);color:var(--text);
+    width:40px;height:40px;border-radius:8px;display:flex;align-items:center;
+    justify-content:center;cursor:pointer;
+  }
+  .topbar button svg{width:18px;height:18px;}
+  .mobilemenu{
+    display:none; position:fixed; inset:58px 0 0 0; background:var(--bg);
+    z-index:99; padding:24px; flex-direction:column; gap:4px;
+  }
+  .mobilemenu.open{display:flex;}
+  .mobilemenu a{
+    font-family:var(--font-mono); font-size:15px; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--text-dim); text-decoration:none;
+    padding:16px 4px; border-bottom:1px solid var(--border-soft);
+  }
+  .mobilemenu a.active{color:var(--amber);}
+
+  @media (max-width:860px){
+    .siderail{display:none;}
+    .topbar{display:flex;}
+    body{padding-top:58px;}
+    main{margin-left:0 !important;}
+  }
+  main{margin-left:92px;}
+
+  /* ============ SECTION SCAFFOLD ============ */
+  section{padding:108px 0; position:relative;}
+  section:first-of-type{padding-top:0;}
+  @media (max-width:640px){section{padding:72px 0;}}
+  .eyebrow{
+    font-family:var(--font-mono); font-size:12.5px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--amber); display:flex;
+    align-items:center; gap:10px; margin:0 0 18px;
+  }
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--amber-dim);}
+  .eyebrow .idx{color:var(--text-faint);}
+  h2.sectitle{
+    font-family:var(--font-display); font-weight:700; font-size:clamp(32px,4.4vw,48px);
+    margin:0 0 44px; letter-spacing:.01em; text-wrap:balance; color:var(--text);
+  }
+  .reveal{opacity:0; transform:translateY(22px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1; transform:none;}
+  .reveal.d1{transition-delay:.08s;} .reveal.d2{transition-delay:.16s;} .reveal.d3{transition-delay:.24s;} .reveal.d4{transition-delay:.32s;}
+
+  /* ============ HERO ============ */
+  #hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding:140px 0 80px; overflow:hidden; position:relative;
+  }
+  #hero canvas{position:absolute; inset:0; width:100%; height:100%; opacity:.55; pointer-events:none;}
+  .hero-inner{position:relative; z-index:2;}
+  .hero-kicker{
+    font-family:var(--font-mono); font-size:13px; color:var(--teal);
+    letter-spacing:.1em; text-transform:uppercase; margin:0 0 20px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .hero-name{
+    font-family:var(--font-display); font-weight:800; line-height:.92;
+    font-size:clamp(56px,9vw,112px); margin:0 0 6px; letter-spacing:.005em;
+    text-wrap:balance;
+  }
+  .hero-name .accent{color:var(--amber);}
+  .hero-role{
+    font-family:var(--font-mono); font-weight:500; font-size:clamp(16px,2vw,21px);
+    color:var(--text-dim); margin:0 0 30px; letter-spacing:.01em;
+  }
+  .hero-term{
+    font-family:var(--font-mono); font-size:15px; background:var(--bg-raised);
+    border:1px solid var(--border); border-radius:10px; padding:18px 22px;
+    max-width:620px; color:var(--text-dim); margin:0 0 36px;
+    box-shadow:0 10px 30px -14px rgba(0,0,0,.6);
+  }
+  .hero-term .ln{display:flex; gap:10px;}
+  .hero-term .prompt{color:var(--teal);}
+  .hero-term .out{color:var(--text);}
+  .caret{display:inline-block;width:8px;height:16px;background:var(--amber);vertical-align:-2px;animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .hero-ctas{display:flex; flex-wrap:wrap; gap:14px; margin-bottom:46px;}
+  .btn{
+    font-family:var(--font-mono); font-size:13.5px; letter-spacing:.03em;
+    text-transform:uppercase; text-decoration:none; padding:13px 22px;
+    border-radius:8px; display:inline-flex; align-items:center; gap:9px;
+    transition:transform .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease;
+    cursor:pointer; border:1px solid transparent;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--amber); color:#1a1205; font-weight:700;}
+  .btn-primary:hover{box-shadow:0 8px 24px -8px rgba(240,169,62,.55); transform:translateY(-2px);}
+  .btn-ghost{background:transparent; border-color:var(--border); color:var(--text);}
+  .btn-ghost:hover{border-color:var(--teal); color:var(--teal); transform:translateY(-2px);}
+  .btn svg{width:15px;height:15px;}
+
+  .hero-stats{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--border-soft); border:1px solid var(--border-soft);
+    border-radius:12px; overflow:hidden; max-width:720px;
+  }
+  @media (max-width:640px){.hero-stats{grid-template-columns:repeat(2,1fr);}}
+  .hstat{background:var(--bg-raised); padding:18px 16px;}
+  .hstat b{
+    display:block; font-family:var(--font-mono); font-weight:700; font-size:22px;
+    color:var(--amber); font-variant-numeric:tabular-nums;
+  }
+  .hstat span{font-size:11.5px; color:var(--text-faint); letter-spacing:.02em;}
+
+  /* ============ ABOUT ============ */
+  #about .about-grid{display:grid; grid-template-columns:1.4fr 1fr; gap:56px; align-items:start;}
+  @media (max-width:760px){#about .about-grid{grid-template-columns:1fr; gap:32px;}}
+  #about p{color:var(--text-dim); font-size:17.5px; margin:0 0 18px;}
+  #about p strong{color:var(--text); font-weight:600;}
+  .info-card{
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:12px;
+    padding:24px;
+  }
+  .info-card h3{
+    font-family:var(--font-mono); font-size:11.5px; text-transform:uppercase;
+    letter-spacing:.1em; color:var(--text-faint); margin:0 0 16px;
+  }
+  .info-row{display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--border-soft); font-size:14.5px;}
+  .info-row:last-child{border-bottom:none;}
+  .info-row span{color:var(--text-faint);}
+  .info-row a{color:var(--teal); text-decoration:none;}
+  .info-row a:hover{text-decoration:underline;}
+
+  /* ============ METRICS ============ */
+  #metrics{background:var(--bg-raised); border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft);}
+  .metric-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:20px;}
+  @media (max-width:760px){.metric-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:460px){.metric-grid{grid-template-columns:1fr;}}
+  .metric-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:28px 24px; position:relative; overflow:hidden;
+  }
+  .metric-card::after{
+    content:""; position:absolute; right:-30px; top:-30px; width:100px; height:100px;
+    background:radial-gradient(circle,rgba(240,169,62,.12),transparent 70%);
+  }
+  .metric-num{
+    font-family:var(--font-mono); font-weight:700; font-size:clamp(34px,4vw,44px);
+    color:var(--text); font-variant-numeric:tabular-nums; display:flex; align-items:baseline; gap:2px;
+  }
+  .metric-num .unit{font-size:.55em; color:var(--amber); font-weight:600;}
+  .metric-label{color:var(--text-dim); font-size:14.5px; margin-top:8px; line-height:1.45;}
+  .metric-tag{
+    font-family:var(--font-mono); font-size:10.5px; color:var(--teal); text-transform:uppercase;
+    letter-spacing:.06em; margin-top:14px; display:block;
+  }
+
+  /* ============ TIMELINE ============ */
+  .timeline{border-left:2px solid var(--border); margin-left:8px; padding-left:38px; display:flex; flex-direction:column; gap:4px;}
+  @media (max-width:640px){.timeline{padding-left:26px;}}
+  .tlitem{position:relative; padding:0 0 10px;}
+  .tlitem::before{
+    content:""; position:absolute; left:-44px; top:6px; width:12px; height:12px;
+    border-radius:50%; background:var(--bg); border:2px solid var(--amber-dim);
+  }
+  @media (max-width:640px){.tlitem::before{left:-32px;}}
+  .tlitem.current::before{border-color:var(--teal); box-shadow:0 0 0 4px rgba(70,217,192,.15);}
+  .tl-head{
+    width:100%; text-align:left; background:none; border:none; cursor:pointer;
+    display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between;
+    gap:8px 16px; padding:14px 0; color:var(--text); font-family:var(--font-body);
+  }
+  .tl-role{font-size:19px; font-weight:700;}
+  .tl-role .co{color:var(--amber); font-weight:600;}
+  .tl-meta{display:flex; align-items:center; gap:10px; font-family:var(--font-mono); font-size:12.5px; color:var(--text-faint);}
+  .tl-dates{white-space:nowrap;}
+  .tl-chevron{transition:transform .25s ease; flex:none; color:var(--text-faint);}
+  .tl-chevron svg{width:16px;height:16px; display:block;}
+  .tlitem.open .tl-chevron{transform:rotate(90deg); color:var(--amber);}
+  .tl-loc{color:var(--text-faint); font-size:13.5px; font-style:italic; margin:-6px 0 0;}
+  .tl-body{max-height:0; overflow:hidden; transition:max-height .4s ease;}
+  .tlitem.open .tl-body{max-height:1200px;}
+  .tl-body ul{list-style:none; margin:4px 0 20px; padding:0; display:flex; flex-direction:column; gap:12px;}
+  .tl-body li{
+    position:relative; padding-left:20px; color:var(--text-dim); font-size:15.5px; line-height:1.55;
+  }
+  .tl-body li::before{content:"▸"; position:absolute; left:0; top:0; color:var(--teal); font-size:13px;}
+  .tl-body li b{color:var(--text); font-weight:600;}
+
+  /* ============ WORK CARDS ============ */
+  .work-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:22px;}
+  @media (max-width:720px){.work-grid{grid-template-columns:1fr;}}
+  .work-card{
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:14px;
+    padding:28px; display:flex; flex-direction:column; gap:14px;
+    transition:border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .work-card:hover{border-color:var(--amber-dim); transform:translateY(-4px); box-shadow:0 16px 36px -18px rgba(0,0,0,.65);}
+  .work-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px;}
+  .work-icon{
+    width:42px;height:42px;border-radius:10px; background:var(--surface-2);
+    display:flex; align-items:center; justify-content:center; color:var(--amber); flex:none;
+  }
+  .work-icon svg{width:21px;height:21px;}
+  .work-metric{font-family:var(--font-mono); font-size:12px; color:var(--teal); text-align:right; line-height:1.4;}
+  .work-card h3{font-size:19.5px; margin:0; font-weight:700;}
+  .work-card p{color:var(--text-dim); font-size:14.8px; margin:0; flex:1;}
+  .work-tags{display:flex; flex-wrap:wrap; gap:7px;}
+  .tag{
+    font-family:var(--font-mono); font-size:10.8px; color:var(--text-dim);
+    background:var(--surface-2); border:1px solid var(--border); padding:4px 9px;
+    border-radius:20px; letter-spacing:.02em;
+  }
+
+  /* ============ SKILLS ============ */
+  .skills-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:28px 40px;}
+  @media (max-width:640px){.skills-grid{grid-template-columns:1fr;}}
+  .skill-group h3{
+    font-family:var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--teal); margin:0 0 16px; display:flex; align-items:center; gap:10px;
+  }
+  .skill-group h3::after{content:"";flex:1;height:1px;background:var(--border-soft);}
+  .chip-row{display:flex; flex-wrap:wrap; gap:9px;}
+  .chip{
+    font-size:14px; padding:8px 14px; border-radius:8px; background:var(--surface);
+    border:1px solid var(--border); color:var(--text-dim); cursor:default;
+    transition:all .18s ease;
+  }
+  .chip:hover{color:var(--text); border-color:var(--amber-dim); background:var(--surface-2); transform:translateY(-2px);}
+
+  /* ============ EDUCATION ============ */
+  .edu-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:640px){.edu-grid{grid-template-columns:1fr;}}
+  .edu-card{
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:14px; padding:26px;
+  }
+  .edu-card .deg{font-size:18.5px; font-weight:700; margin:0 0 6px;}
+  .edu-card .inst{color:var(--amber); font-size:14.5px; font-weight:600; margin:0 0 4px;}
+  .edu-card .yr{font-family:var(--font-mono); font-size:12.5px; color:var(--text-faint);}
+
+  /* ============ CONTACT / FOOTER ============ */
+  #contact{text-align:center;}
+  #contact .eyebrow{justify-content:center;}
+  #contact .eyebrow::before{display:none;}
+  #contact h2.sectitle{margin-bottom:18px;}
+  #contact p{color:var(--text-dim); font-size:18px; max-width:560px; margin:0 auto 38px;}
+  .contact-ctas{display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-bottom:60px;}
+  .copy-email{position:relative;}
+  .copy-toast{
+    position:absolute; bottom:-30px; left:50%; transform:translateX(-50%);
+    font-family:var(--font-mono); font-size:11.5px; color:var(--teal);
+    opacity:0; transition:opacity .25s ease; white-space:nowrap;
+  }
+  .copy-toast.show{opacity:1;}
+  footer{border-top:1px solid var(--border-soft); padding:30px 0; text-align:center;}
+  footer p{font-family:var(--font-mono); font-size:12px; color:var(--text-faint); margin:0;}
+
+  /* back to top */
+  .totop{
+    position:fixed; right:22px; bottom:22px; width:46px; height:46px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    opacity:0; pointer-events:none; transform:translateY(10px);
+    transition:opacity .3s ease, transform .3s ease, border-color .2s; z-index:90;
+  }
+  .totop.show{opacity:1; pointer-events:auto; transform:none;}
+  .totop:hover{border-color:var(--amber); color:var(--amber);}
+  .totop svg{width:18px;height:18px;}
+
+  /* ============ CHATBOT ============ */
+  /* left offset clears the 92px desktop side rail; mobile (rail hidden) uses 18px */
+  .chat-launcher{
+    position:fixed; left:114px; bottom:22px; z-index:95;
+    display:flex; align-items:center; gap:10px;
+    background:var(--amber); color:#1a1205; border:none; border-radius:999px;
+    padding:14px 20px 14px 16px; cursor:pointer; font-family:var(--font-mono);
+    font-size:13px; font-weight:700; letter-spacing:.02em;
+    box-shadow:0 14px 32px -14px rgba(240,169,62,.55);
+    transition:transform .2s ease, box-shadow .2s ease;
+  }
+  .chat-launcher:hover{transform:translateY(-2px); box-shadow:0 18px 36px -12px rgba(240,169,62,.65);}
+  .chat-launcher svg{width:19px;height:19px; flex:none;}
+  .chat-launcher .pingdot{
+    position:absolute; top:-3px; right:-3px; width:10px; height:10px; border-radius:50%;
+    background:var(--teal); border:2px solid var(--bg);
+  }
+  @media (max-width:860px){
+    .chat-launcher{left:18px;}
+  }
+  @media (max-width:640px){
+    .chat-launcher span.lbl{display:none;}
+    .chat-launcher{padding:14px; left:18px; bottom:18px;}
+  }
+
+  .chat-panel{
+    position:fixed; left:114px; bottom:90px; z-index:96;
+    width:368px; max-width:calc(100vw - 32px); height:min(560px, calc(100vh - 140px));
+    background:var(--bg-raised); border:1px solid var(--border); border-radius:16px;
+    box-shadow:0 28px 64px -20px rgba(0,0,0,.65);
+    display:flex; flex-direction:column; overflow:hidden;
+    opacity:0; transform:translateY(16px) scale(.98); pointer-events:none;
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .chat-panel.open{opacity:1; transform:none; pointer-events:auto;}
+  @media (max-width:860px){
+    .chat-panel{left:18px;}
+  }
+  @media (max-width:640px){
+    .chat-panel{left:14px; right:14px; width:auto; bottom:84px;}
+  }
+  .chat-head{
+    display:flex; align-items:center; gap:12px; padding:16px 16px 16px 18px;
+    border-bottom:1px solid var(--border-soft); background:var(--surface);
+  }
+  .chat-head .avatar{
+    width:36px; height:36px; border-radius:9px; background:var(--surface-2);
+    border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+    color:var(--amber); flex:none;
+  }
+  .chat-head .avatar svg{width:19px;height:19px;}
+  .chat-head .ti{flex:1; min-width:0;}
+  .chat-head .ti b{display:block; font-size:14.5px; color:var(--text);}
+  .chat-head .ti small{display:flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11px; color:var(--text-faint);}
+  .chat-head button{
+    background:none; border:none; color:var(--text-faint); cursor:pointer;
+    width:30px; height:30px; display:flex; align-items:center; justify-content:center;
+    border-radius:7px; flex:none;
+  }
+  .chat-head button:hover{color:var(--text); background:var(--surface-2);}
+  .chat-head button svg{width:17px;height:17px;}
+
+  .chat-log{
+    flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px;
+    scroll-behavior:smooth;
+  }
+  .chat-msg{display:flex; gap:9px; max-width:92%;}
+  .chat-msg.user{align-self:flex-end; flex-direction:row-reverse;}
+  .chat-msg .bubble{
+    font-size:14px; line-height:1.5; padding:10px 13px; border-radius:12px;
+    background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+  }
+  .chat-msg.bot .bubble{border-bottom-left-radius:4px;}
+  .chat-msg.user .bubble{background:var(--amber); color:#1a1205; border-color:var(--amber); border-bottom-right-radius:4px; font-weight:500;}
+  .chat-msg .bubble b{color:inherit; font-weight:700;}
+  .chat-msg .bubble a{color:var(--teal); text-decoration:underline;}
+  .chat-msg.user .bubble a{color:#1a1205;}
+  .chat-avatar{
+    width:26px;height:26px;border-radius:7px;background:var(--surface-2);
+    border:1px solid var(--border); display:flex; align-items:center; justify-content:center;
+    color:var(--amber); flex:none; margin-top:1px;
+  }
+  .chat-avatar svg{width:14px;height:14px;}
+  .typing-dots{display:inline-flex; gap:4px; padding:4px 2px;}
+  .typing-dots span{width:5px;height:5px;border-radius:50%;background:var(--text-faint); animation:tdot 1.1s infinite ease-in-out;}
+  .typing-dots span:nth-child(2){animation-delay:.15s;}
+  .typing-dots span:nth-child(3){animation-delay:.3s;}
+  @keyframes tdot{0%,60%,100%{opacity:.3; transform:translateY(0);}30%{opacity:1; transform:translateY(-3px);}}
+
+  .chat-chips{display:flex; flex-wrap:wrap; gap:7px; padding:0 16px 12px;}
+  .chat-chip{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--teal);
+    background:var(--surface); border:1px solid var(--border-soft); border-radius:20px;
+    padding:7px 12px; cursor:pointer; transition:all .15s ease; text-align:left;
+  }
+  .chat-chip:hover{border-color:var(--teal-dim); background:var(--surface-2); color:var(--text);}
+
+  .chat-inputrow{
+    display:flex; align-items:center; gap:8px; padding:12px; border-top:1px solid var(--border-soft);
+    background:var(--surface);
+  }
+  .chat-inputrow input{
+    flex:1; background:var(--bg); border:1px solid var(--border); border-radius:10px;
+    padding:11px 13px; color:var(--text); font-family:var(--font-body); font-size:14px;
+  }
+  .chat-inputrow input:focus{outline:none; border-color:var(--amber-dim);}
+  .chat-inputrow button{
+    width:40px; height:40px; border-radius:9px; background:var(--amber); border:none;
+    color:#1a1205; display:flex; align-items:center; justify-content:center; cursor:pointer;
+    flex:none; transition:transform .15s ease;
+  }
+  .chat-inputrow button:hover{transform:translateY(-1px);}
+  .chat-inputrow button svg{width:17px;height:17px;}
+  .chat-disclaimer{
+    font-family:var(--font-mono); font-size:10px; color:var(--text-faint); text-align:center;
+    padding:0 0 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ DESKTOP SIDE RAIL ============ -->
+<aside class="siderail">
+  <div class="mark">VS</div>
+  <nav id="desknav">
+    <a href="#hero" data-sec="hero" class="active">Intro</a>
+    <a href="#about" data-sec="about">About</a>
+    <a href="#impact" data-sec="impact">Impact</a>
+    <a href="#experience" data-sec="experience">Experience</a>
+    <a href="#work" data-sec="work">Work</a>
+    <a href="#skills" data-sec="skills">Skills</a>
+    <a href="#contact" data-sec="contact">Contact</a>
+  </nav>
+  <div class="status">
+    <span class="dot pulse"></span>
+    <span>OPEN&nbsp;TO&nbsp;WORK</span>
+  </div>
+</aside>
+
+<!-- ============ MOBILE TOP BAR ============ -->
+<div class="topbar">
+  <div class="mark">VS</div>
+  <button id="menuBtn" aria-label="Open menu" aria-expanded="false">
+    <svg id="menuIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</div>
+<div class="mobilemenu" id="mobileMenu">
+  <a href="#hero" data-sec="hero">Intro</a>
+  <a href="#about" data-sec="about">About</a>
+  <a href="#impact" data-sec="impact">Impact</a>
+  <a href="#experience" data-sec="experience">Experience</a>
+  <a href="#work" data-sec="work">Work</a>
+  <a href="#skills" data-sec="skills">Skills</a>
+  <a href="#contact" data-sec="contact">Contact</a>
+</div>
+
+<main>
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section id="hero">
+    <canvas id="netCanvas" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="hero-kicker"><span class="dot pulse" style="display:inline-block"></span> Toronto, ON · Available for backend &amp; cloud roles</p>
+      <h1 class="hero-name">Vyom<br><span class="accent">Shah</span></h1>
+      <p class="hero-role">Backend &amp; Cloud Systems Engineer · Distributed Systems · AWS · Technical Leadership</p>
+
+      <div class="hero-term" role="group" aria-label="Terminal summary">
+        <div class="ln"><span class="prompt">$</span><span class="out" id="typeTarget"></span><span class="caret"></span></div>
+      </div>
+
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="mailto:vyomshah2327@gmail.com">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg>
+          Email Me
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/vyomshah2327" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 015 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0012 2z"/></svg>
+          GitHub
+        </a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/vyomshah45/" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 11-.02 5 2.5 2.5 0 01.02-5zM3 9h4v12H3zM9 9h3.8v1.64h.05c.53-1 1.82-2.05 3.75-2.05C20.9 8.59 22 10.9 22 14.14V21h-4v-5.9c0-1.4-.03-3.2-1.95-3.2-1.96 0-2.26 1.53-2.26 3.1V21H9z"/></svg>
+          LinkedIn
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hstat"><b data-count="550" data-prefix="$" data-suffix="K+">$0</b><span>Annual cloud savings</span></div>
+        <div class="hstat"><b data-count="9">0</b><span>Engineers led</span></div>
+        <div class="hstat"><b data-count="70" data-suffix="%">0%</b><span>Peak perf. improvement</span></div>
+        <div class="hstat"><b data-count="4" data-suffix="+">0</b><span>Years experience</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <p class="eyebrow reveal"><span class="idx">01</span> About</p>
+    <h2 class="sectitle reveal">Systems that stay up, and teams that ship.</h2>
+    <div class="about-grid">
+      <div class="reveal d1">
+        <p>I'm a backend and cloud infrastructure engineer with <strong>4+ years</strong> architecting and scaling distributed systems on AWS, from event-driven data pipelines processing hundreds of millions of rows a day, to zero-downtime migrations across production fleets.</p>
+        <p>As a technical lead at Infor, I <strong>led and mentored a team of 9 engineers</strong> across 5 microservices, owning sprint planning, code review and system design, while personally driving initiatives that delivered <strong>$550K+ in annual cloud savings</strong> and cut production failures from <strong>16% down to 2%</strong>.</p>
+        <p>I'm currently pursuing an <strong>MSc in Computer Science (AI)</strong> at Western University, researching how LLM-generated infrastructure recommendations compare against real, documented human engineering decisions, work that sits right at the intersection of my production background and where I want to take it next.</p>
+      </div>
+      <div class="reveal d2">
+        <div class="info-card">
+          <h3>Quick Facts</h3>
+          <div class="info-row"><span>Location</span><b>Toronto, ON</b></div>
+          <div class="info-row"><span>Focus</span><b>Backend · Cloud · Infra</b></div>
+          <div class="info-row"><span>Cloud</span><b>AWS</b></div>
+          <div class="info-row"><span>Languages</span><b>Java · Python · TS</b></div>
+          <div class="info-row"><span>Email</span><a href="mailto:vyomshah2327@gmail.com">vyomshah2327@gmail.com</a></div>
+          <div class="info-row"><span>Phone</span><b>+1 (226) 792-3768</b></div>
+          <div class="info-row"><span>GitHub</span><a href="https://github.com/vyomshah2327" target="_blank" rel="noopener">vyomshah2327</a></div>
+          <div class="info-row"><span>LinkedIn</span><a href="https://www.linkedin.com/in/vyomshah45/" target="_blank" rel="noopener">vyomshah45</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IMPACT METRICS ============ -->
+  <section id="impact" style="margin:0 -32px; padding:108px 32px;">
+    <div style="max-width:916px;margin:0 auto;">
+    <p class="eyebrow reveal"><span class="idx">02</span> Impact</p>
+    <h2 class="sectitle reveal">Numbers from the job, not the resume template.</h2>
+    <div class="metric-grid">
+      <div class="metric-card reveal"><div class="metric-num"><span class="unit">$</span><span data-count="550">0</span><span class="unit">K+</span></div><div class="metric-label">Annual cloud infrastructure cost savings delivered across two initiatives</div><span class="metric-tag">Cost engineering</span></div>
+      <div class="metric-card reveal d1"><div class="metric-num"><span data-count="200">0</span><span class="unit">M+</span></div><div class="metric-label">Rows processed daily by an async ingestion pipeline I built</div><span class="metric-tag">Data pipelines</span></div>
+      <div class="metric-card reveal d2"><div class="metric-num"><span data-count="85">0</span><span class="unit">%</span></div><div class="metric-label">Faster CI/CD deploys: 3 to 4 hrs cut to 30 minutes, across 7 environments</div><span class="metric-tag">DevOps automation</span></div>
+      <div class="metric-card reveal"><div class="metric-num"><span data-count="16">0</span><span class="unit">%→2%</span></div><div class="metric-label">Production failure rate reduction under my technical leadership</div><span class="metric-tag">Reliability</span></div>
+      <div class="metric-card reveal d1"><div class="metric-num"><span data-count="500">0</span><span class="unit">TB</span></div><div class="metric-label">Data migrated from Amazon FSx to S3 with zero data loss</div><span class="metric-tag">Cloud migration</span></div>
+      <div class="metric-card reveal d2"><div class="metric-num"><span data-count="92">0</span><span class="unit">%</span></div><div class="metric-label">Faster developer onboarding after containerizing the dev platform</div><span class="metric-tag">Developer experience</span></div>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section id="experience">
+    <p class="eyebrow reveal"><span class="idx">03</span> Experience</p>
+    <h2 class="sectitle reveal">Four years, four roles, one company that kept promoting me.</h2>
+
+    <div class="timeline">
+
+      <article class="tlitem current reveal" data-idx="0">
+        <button class="tl-head" aria-expanded="false">
+          <span>
+            <span class="tl-role">Research Assistant <span class="co">· Western University</span></span>
+            <span class="tl-loc">London, Canada</span>
+          </span>
+          <span class="tl-meta"><span class="tl-dates">Sep 2026 - Present</span><span class="tl-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></span></span>
+        </button>
+        <div class="tl-body">
+          <ul>
+            <li>Collaborating on a research project evaluating <b>LLM-based cloud infrastructure recommendations</b> against documented human decisions, leading the investigation into methodologies for assessing and comparing LLM-generated technical recommendations.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tlitem reveal" data-idx="1">
+        <button class="tl-head" aria-expanded="false">
+          <span>
+            <span class="tl-role">Team Lead, Software Engineer <span class="co">· Infor India Pvt Ltd</span></span>
+            <span class="tl-loc">Ahmedabad, India</span>
+          </span>
+          <span class="tl-meta"><span class="tl-dates">Apr 2025 - Aug 2026</span><span class="tl-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></span></span>
+        </button>
+        <div class="tl-body">
+          <ul>
+            <li><b>Led and mentored a team of 9 engineers</b>, owning sprint planning, code reviews, and technical design decisions for 5 owned microservices.</li>
+            <li>Delivered a <b>500TB Amazon FSx-to-S3 migration</b> using the Visitor and Factory design patterns in Java, reducing file-system related failures from 10% to 2% and improving performance by 20%.</li>
+            <li>Developed an event-driven Java Spring Boot microservice using a producer-consumer architecture for a scalable, asynchronous data ingestion pipeline, handling <b>25K daily requests</b> and processing <b>200M+ rows</b>, improving performance by 70% and cutting infrastructure costs by <b>$400K annually</b>.</li>
+            <li>Developed a <b>RAG-powered chatbot</b> using LangChain and Amazon Bedrock in Python to automate report generation, leveraging PostgreSQL with pgvector to store and retrieve entity-specific vector embeddings.</li>
+            <li>Built an <b>AI-powered PR impact analyzer agent</b> using Python and Claude Code that generates impact summaries and recommends targeted tests pre-merge, cutting post-merge regressions by 50% and pipeline execution time by 2 hours.</li>
+            <li>Launched a new in-house charting engine for Birst using Angular, delivering <b>10 new chart types</b> in 5 months while maintaining 18 existing visualizations, with adoption across 6 Infor products.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tlitem reveal" data-idx="2">
+        <button class="tl-head" aria-expanded="false">
+          <span>
+            <span class="tl-role">Software Engineer <span class="co">· Infor India Pvt Ltd</span></span>
+            <span class="tl-loc">Ahmedabad, India</span>
+          </span>
+          <span class="tl-meta"><span class="tl-dates">Aug 2023 - Mar 2025</span><span class="tl-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></span></span>
+        </button>
+        <div class="tl-body">
+          <ul>
+            <li>Owned end-to-end delivery of a <b>zero-downtime AWS OpenSearch cluster</b> and corresponding Java client upgrade across 6 production sites, delivering $150K in infrastructure savings and a 30% performance improvement.</li>
+            <li>Resolved <b>25+ production incidents</b> through root-cause investigation and long-term fixes with on-call debugging, reducing mean time to resolution by 25% and preventing recurrence.</li>
+            <li>Automated a CI/CD pipeline for deploying data-processing agents on AWS EKS using Terraform and Bash, cutting deployment time by <b>85%</b> (3–4 hours to 30 minutes) across 7 production environments.</li>
+            <li>Owned end-to-end development of the <b>Google Analytics 4 connector</b>, building REST API integrations and custom OAuth authentication; delivered the migration within 4 weeks of GA3 API deprecation, retaining 10 customers and avoiding service disruption.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="tlitem reveal" data-idx="3">
+        <button class="tl-head" aria-expanded="false">
+          <span>
+            <span class="tl-role">Associate Software Engineer <span class="co">· Infor India Pvt Ltd</span></span>
+            <span class="tl-loc">Ahmedabad, India</span>
+          </span>
+          <span class="tl-meta"><span class="tl-dates">Jan 2022 - Jul 2023</span><span class="tl-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></span></span>
+        </button>
+        <div class="tl-body">
+          <ul>
+            <li>Containerized the data platform's development environment using Docker, replacing VM-based setups and cutting developer onboarding time by <b>92%</b>, from 12 hours to 1 hour.</li>
+            <li>Eliminated <b>10+ security vulnerabilities</b> across report-export and notification services by migrating Node.js workflows to Playwright and moving 100K+ customer passwords to AWS Secrets Manager.</li>
+            <li>Converted 10 existing SOAP APIs into RESTful APIs, including XML-to-JSON data transformation, implementing authentication and authorization mechanisms and eliminating legacy SOAP dependencies.</li>
+          </ul>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ SELECTED WORK ============ -->
+  <section id="work">
+    <p class="eyebrow reveal"><span class="idx">04</span> Selected Work</p>
+    <h2 class="sectitle reveal">Projects worth zooming in on.</h2>
+    <div class="work-grid">
+
+      <div class="work-card reveal">
+        <div class="work-top">
+          <div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7l8-4 8 4-8 4-8-4z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/></svg></div>
+          <div class="work-metric">500TB moved<br>0% data loss</div>
+        </div>
+        <h3>Cloud Storage Migration</h3>
+        <p>Architected and led a 500TB Amazon FSx-to-S3 migration using the Visitor and Factory design patterns, cutting file-system failures from 10% to 2% and lifting throughput by 20%.</p>
+        <div class="work-tags"><span class="tag">Java</span><span class="tag">AWS S3 / FSx</span><span class="tag">Design Patterns</span></div>
+      </div>
+
+      <div class="work-card reveal d1">
+        <div class="work-top">
+          <div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div>
+          <div class="work-metric">200M+ rows/day<br>+70% throughput</div>
+        </div>
+        <h3>Real-Time Ingestion Pipeline</h3>
+        <p>Built an event-driven Spring Boot microservice on a producer-consumer architecture to asynchronously ingest 25K daily requests at scale, cutting infra spend by $400K a year.</p>
+        <div class="work-tags"><span class="tag">Spring Boot</span><span class="tag">Kafka</span><span class="tag">RabbitMQ</span></div>
+      </div>
+
+      <div class="work-card reveal d2">
+        <div class="work-top">
+          <div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></div>
+          <div class="work-metric">LLM-powered<br>report automation</div>
+        </div>
+        <h3>RAG Reporting Assistant</h3>
+        <p>Built a retrieval-augmented chatbot with LangChain and Amazon Bedrock to auto-generate reports, using PostgreSQL + pgvector for entity-specific embedding storage and retrieval.</p>
+        <div class="work-tags"><span class="tag">LangChain</span><span class="tag">Bedrock</span><span class="tag">pgvector</span></div>
+      </div>
+
+      <div class="work-card reveal d3">
+        <div class="work-top">
+          <div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+          <div class="work-metric">-50% regressions<br>-2h pipeline time</div>
+        </div>
+        <h3>AI PR Impact Analyzer</h3>
+        <p>Shipped a Python agent built on Claude Code that reads pull requests, generates impact summaries and recommends targeted tests pre-merge, ahead of the review rather than after it breaks.</p>
+        <div class="work-tags"><span class="tag">Python</span><span class="tag">Claude Code</span><span class="tag">CI/CD</span></div>
+      </div>
+
+      <div class="work-card reveal">
+        <div class="work-top">
+          <div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div>
+          <div class="work-metric">10 new chart types<br>6 products adopted</div>
+        </div>
+        <h3>In-House Charting Engine</h3>
+        <p>Launched a new charting engine for Birst in Angular: 10 new chart types shipped in 5 months alongside 18 maintained legacy visualizations, now adopted across 6 Infor products.</p>
+        <div class="work-tags"><span class="tag">Angular</span><span class="tag">Data Viz</span><span class="tag">TypeScript</span></div>
+      </div>
+
+      <div class="work-card reveal d1">
+        <div class="work-top">
+          <div class="work-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5"/></svg></div>
+          <div class="work-metric">Zero downtime<br>6 production sites</div>
+        </div>
+        <h3>OpenSearch Cluster Upgrade</h3>
+        <p>Owned an end-to-end zero-downtime AWS OpenSearch cluster and Java client upgrade across 6 production sites, delivering $150K in savings and a 30% performance lift.</p>
+        <div class="work-tags"><span class="tag">OpenSearch</span><span class="tag">AWS</span><span class="tag">Java</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills">
+    <p class="eyebrow reveal"><span class="idx">05</span> Stack</p>
+    <h2 class="sectitle reveal">The tools behind the metrics.</h2>
+    <div class="skills-grid">
+      <div class="skill-group reveal">
+        <h3>Languages</h3>
+        <div class="chip-row">
+          <span class="chip">Java</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">TypeScript</span><span class="chip">SQL</span>
+        </div>
+      </div>
+      <div class="skill-group reveal d1">
+        <h3>Frameworks &amp; Messaging</h3>
+        <div class="chip-row">
+          <span class="chip">Angular</span><span class="chip">Spring Boot</span><span class="chip">Django</span><span class="chip">Apache Kafka</span><span class="chip">RabbitMQ</span>
+        </div>
+      </div>
+      <div class="skill-group reveal d2">
+        <h3>Cloud &amp; Infrastructure</h3>
+        <div class="chip-row">
+          <span class="chip">AWS</span><span class="chip">Docker</span><span class="chip">Kubernetes</span><span class="chip">Terraform</span><span class="chip">CI/CD</span><span class="chip">Grafana</span><span class="chip">Prometheus</span><span class="chip">Sumologic</span><span class="chip">Splunk</span>
+        </div>
+      </div>
+      <div class="skill-group reveal d3">
+        <h3>Databases</h3>
+        <div class="chip-row">
+          <span class="chip">PostgreSQL</span><span class="chip">MSSQL</span><span class="chip">MongoDB</span><span class="chip">OpenSearch</span><span class="chip">Redis</span>
+        </div>
+      </div>
+      <div class="skill-group reveal" style="grid-column:1/-1;">
+        <h3>Tools &amp; Practices</h3>
+        <div class="chip-row">
+          <span class="chip">Git</span><span class="chip">Jira</span><span class="chip">Agile / Scrum</span><span class="chip">System Design</span><span class="chip">Code Review</span><span class="chip">API Design</span><span class="chip">AI-Assisted Coding</span><span class="chip">GenAI Integration</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EDUCATION ============ -->
+  <section id="education">
+    <p class="eyebrow reveal"><span class="idx">06</span> Education</p>
+    <h2 class="sectitle reveal">Formal training, current and past.</h2>
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <p class="deg">MSc, Computer Science (AI)</p>
+        <p class="inst">Western University, London, ON</p>
+        <p class="yr">SEP 2026 - DEC 2027</p>
+      </div>
+      <div class="edu-card reveal d1">
+        <p class="deg">B.Tech, Computer Science</p>
+        <p class="inst">Nirma University, Ahmedabad, India</p>
+        <p class="yr">AUG 2018 - MAY 2022</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact">
+    <p class="eyebrow reveal"><span class="idx">07</span> Contact</p>
+    <h2 class="sectitle reveal">Let's build something that scales.</h2>
+    <p class="reveal">Open to backend, cloud and infrastructure engineering roles. I reply fastest over email, or find me on LinkedIn / GitHub.</p>
+    <div class="contact-ctas reveal">
+      <button class="btn btn-primary copy-email" id="copyEmailBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg>
+        vyomshah2327@gmail.com
+        <span class="copy-toast" id="copyToast">Copied to clipboard ✓</span>
+      </button>
+      <a class="btn btn-ghost" href="https://www.linkedin.com/in/vyomshah45/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn btn-ghost" href="https://github.com/vyomshah2327" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer>
+  <p>© <span id="yr"></span> Vyom Shah · Built with HTML, CSS &amp; a little too much love for monospace type.</p>
+</footer>
+
+<button class="totop" id="toTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+</button>
+
+<!-- ============ CHATBOT ============ -->
+<button class="chat-launcher" id="chatLauncher" aria-expanded="false" aria-controls="chatPanel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-8 8H8l-5 3 1.2-4.8A8 8 0 1121 12z"/></svg>
+  <span class="lbl">Ask about Vyom</span>
+  <span class="pingdot" style="position:relative;"></span>
+</button>
+
+<div class="chat-panel" id="chatPanel" role="dialog" aria-label="Ask about Vyom's experience" aria-hidden="true">
+  <div class="chat-head">
+    <div class="avatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M8 15c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5"/></svg></div>
+    <div class="ti">
+      <b>Ask about Vyom</b>
+      <small><span class="dot" style="width:6px;height:6px;"></span> Resume Q&amp;A assistant</small>
+    </div>
+    <button id="chatClose" aria-label="Close chat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-chips" id="chatChips"></div>
+  <form class="chat-inputrow" id="chatForm">
+    <input id="chatInput" type="text" autocomplete="off" placeholder="e.g. What's his biggest cost saving?" aria-label="Ask a question">
+    <button type="submit" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 11l16-7-6 16-3-7-7-2z"/></svg>
+    </button>
+  </form>
+  <p class="chat-disclaimer">Answers are generated from Vyom's resume content only.</p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- year ---------- */
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* ---------- mobile menu ---------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var mobileMenu = document.getElementById('mobileMenu');
+  menuBtn.addEventListener('click', function(){
+    var open = mobileMenu.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true':'false');
+    menuBtn.innerHTML = open
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+  });
+  document.querySelectorAll('.mobilemenu a').forEach(function(a){
+    a.addEventListener('click', function(){
+      mobileMenu.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded','false');
+      menuBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    });
+  });
+
+  /* ---------- active nav highlight ---------- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+  var navLinks = document.querySelectorAll('#desknav a, .mobilemenu a');
+  var navObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        var id = entry.target.getAttribute('id');
+        navLinks.forEach(function(l){
+          l.classList.toggle('active', l.dataset.sec === id);
+        });
+      }
+    });
+  }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+  sections.forEach(function(s){ navObserver.observe(s); });
+
+  /* ---------- scroll reveal ---------- */
+  var revealEls = document.querySelectorAll('.reveal');
+  if(reduced){
+    revealEls.forEach(function(el){ el.classList.add('in'); });
+  } else {
+    var revealObserver = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12});
+    revealEls.forEach(function(el){ revealObserver.observe(el); });
+  }
+
+  /* ---------- animated counters ---------- */
+  function animateCount(el){
+    var target = parseFloat(el.getAttribute('data-count'));
+    var prefix = el.getAttribute('data-prefix') || '';
+    var suffix = el.getAttribute('data-suffix') || '';
+    if(reduced){ el.textContent = prefix + target + suffix; return; }
+    var start = null, dur = 1400;
+    function step(ts){
+      if(!start) start = ts;
+      var p = Math.min((ts - start) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = Math.round(target * eased);
+      el.textContent = prefix + val + suffix;
+      if(p < 1) requestAnimationFrame(step);
+      else el.textContent = prefix + target + suffix;
+    }
+    requestAnimationFrame(step);
+  }
+  var counters = document.querySelectorAll('[data-count]');
+  var countObserver = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){
+        animateCount(entry.target);
+        countObserver.unobserve(entry.target);
+      }
+    });
+  }, {threshold:0.5});
+  counters.forEach(function(c){ countObserver.observe(c); });
+
+  /* ---------- timeline accordion ---------- */
+  var tlItems = document.querySelectorAll('.tlitem');
+  tlItems.forEach(function(item, i){
+    var head = item.querySelector('.tl-head');
+    head.addEventListener('click', function(){
+      var wasOpen = item.classList.contains('open');
+      item.classList.toggle('open');
+      head.setAttribute('aria-expanded', (!wasOpen).toString());
+    });
+  });
+  // open the first (current) role by default
+  if(tlItems[0]){
+    tlItems[0].classList.add('open');
+    tlItems[0].querySelector('.tl-head').setAttribute('aria-expanded','true');
+  }
+
+  /* ---------- hero terminal typing ---------- */
+  var typeTarget = document.getElementById('typeTarget');
+  var fullText = "whoami  →  backend & cloud engineer · 4+ yrs · led team of 9 · $550K+ saved";
+  if(reduced){
+    typeTarget.textContent = fullText;
+  } else {
+    var i = 0;
+    function typeChar(){
+      if(i <= fullText.length){
+        typeTarget.textContent = fullText.slice(0, i);
+        i++;
+        setTimeout(typeChar, 22);
+      }
+    }
+    setTimeout(typeChar, 500);
+  }
+
+  /* ---------- copy email ---------- */
+  var copyBtn = document.getElementById('copyEmailBtn');
+  var copyToast = document.getElementById('copyToast');
+  copyBtn.addEventListener('click', function(){
+    var email = 'vyomshah2327@gmail.com';
+    function showToast(){
+      copyToast.classList.add('show');
+      setTimeout(function(){ copyToast.classList.remove('show'); }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(email).then(showToast).catch(showToast);
+    } else {
+      showToast();
+    }
+  });
+
+  /* ---------- back to top ---------- */
+  var toTop = document.getElementById('toTop');
+  window.addEventListener('scroll', function(){
+    toTop.classList.toggle('show', window.scrollY > 700);
+  }, {passive:true});
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top:0, behavior: reduced ? 'auto' : 'smooth'});
+  });
+
+  /* ---------- hero network canvas (infrastructure topology) ---------- */
+  var canvas = document.getElementById('netCanvas');
+  if(canvas && canvas.getContext){
+    var ctx = canvas.getContext('2d');
+    var W, H, nodes = [];
+    var NODE_COUNT = 34;
+    var MAX_DIST = 150;
+
+    function resize(){
+      var rect = canvas.parentElement.getBoundingClientRect();
+      W = canvas.width = rect.width;
+      H = canvas.height = rect.height;
+    }
+    function initNodes(){
+      nodes = [];
+      for(var n=0; n<NODE_COUNT; n++){
+        nodes.push({
+          x: Math.random()*W,
+          y: Math.random()*H,
+          vx: (Math.random()-0.5)*0.22,
+          vy: (Math.random()-0.5)*0.22,
+          r: Math.random()*1.6 + 1.1
+        });
+      }
+    }
+    resize();
+    initNodes();
+    window.addEventListener('resize', function(){ resize(); });
+
+    var amber = 'rgba(240,169,62,';
+    var teal = 'rgba(70,217,192,';
+    var running = !reduced;
+
+    function draw(){
+      if(!running) return;
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<nodes.length;i++){
+        var a = nodes[i];
+        a.x += a.vx; a.y += a.vy;
+        if(a.x < 0 || a.x > W) a.vx *= -1;
+        if(a.y < 0 || a.y > H) a.vy *= -1;
+        for(var j=i+1;j<nodes.length;j++){
+          var b = nodes[j];
+          var dx = a.x-b.x, dy = a.y-b.y;
+          var dist = Math.sqrt(dx*dx+dy*dy);
+          if(dist < MAX_DIST){
+            var op = (1 - dist/MAX_DIST) * 0.35;
+            ctx.strokeStyle = teal + op + ')';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+            ctx.stroke();
+          }
+        }
+      }
+      for(var k=0;k<nodes.length;k++){
+        var p = nodes[k];
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle = (k % 5 === 0) ? amber+'0.9)' : teal+'0.55)';
+        ctx.fill();
+      }
+      requestAnimationFrame(draw);
+    }
+    if(running){ requestAnimationFrame(draw); }
+    else {
+      // draw a single static frame for reduced-motion users
+      draw.call(null);
+    }
+  }
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* =========================================================
+     RESUME-GROUNDED Q&A CHATBOT
+     Everything the bot can say is written below, sourced
+     directly from Vyom's resume content used elsewhere on this
+     page. Matching scores each answer by exact keyword/phrase
+     hits plus whole-word overlap against that answer's own
+     content, no network calls: fully self-contained and
+     private to this page.
+  ========================================================= */
+function norm(s){
+  return s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9%$. ]+/g,' ').replace(/\s+/g,' ').trim();
+}
+function stripTags(h){ return h.replace(/<[^>]*>/g,' '); }
+var STOPWORDS = {"the":1,"his":1,"her":1,"him":1,"what":1,"whats":1,"does":1,"did":1,"do":1,"is":1,"are":1,"was":1,"were":1,"has":1,"have":1,"had":1,"with":1,"for":1,"and":1,"or":1,"about":1,"tell":1,"me":1,"can":1,"you":1,"how":1,"where":1,"when":1,"which":1,"that":1,"this":1,"a":1,"an":1,"of":1,"to":1,"in":1,"on":1,"at":1,"he":1,"she":1,"they":1,"it":1,"its":1,"your":1,"their":1,"there":1,"been":1,"being":1,"who":1,"whom":1,"will":1,"would":1,"could":1,"should":1,"any":1,"some":1,"all":1,"such":1,"than":1,"then":1,"them":1,"these":1,"those":1,"out":1,"not":1,"but":1,"if":1,"so":1,"just":1,"like":1};
+function tokenize(s){
+  return norm(s).split(' ').filter(function(w){ return w.length>=3 && !STOPWORDS[w]; });
+}
+
+var KB = [
+    { id:'current', kw:['current role','what is he doing now','research assistant','western university','doing now','currently working','infor','what did he do at western','most recent job','latest role','recent job'],
+      a:"Right now Vyom is a <b>Research Assistant at Western University</b> (Sep 2026 - Present), collaborating on a project that evaluates LLM-generated cloud infrastructure recommendations against documented human engineering decisions." },
+    { id:'teamlead', kw:['team lead','manage people','management experience','led a team','how many engineers','mentoring','mentor','people has he managed'],
+      a:"As Team Lead, Software Engineer at Infor (Apr 2025 - Aug 2026), he <b>led and mentored a team of 9 engineers</b>, owning sprint planning, code reviews and technical design decisions across 5 microservices." },
+    { id:'savings', kw:['cost saving','save money','cloud saving','money saved','550k','how much did he save','budget'],
+      a:"He's delivered <b>$550K+ in annual cloud cost savings</b>: $400K from a redesigned data ingestion pipeline, and $150K from a zero-downtime AWS OpenSearch cluster upgrade." },
+    { id:'years', kw:['years of experience','how long has he','experience level','how senior'],
+      a:"Vyom has <b>4+ years</b> of professional backend and cloud engineering experience, progressing from Associate Software Engineer to Team Lead at Infor." },
+    { id:'languages', kw:['programming language','what language','coding language','java python','languages does he know'],
+      a:"His core languages are <b>Java, Python, JavaScript, TypeScript and SQL</b>." },
+    { id:'frameworks', kw:['framework','spring boot','angular','django','kafka','rabbitmq','messaging'],
+      a:"On the framework and messaging side: <b>Angular, Spring Boot, Django, Apache Kafka and RabbitMQ</b> for event-driven systems." },
+    { id:'cloud', kw:['cloud','aws','infrastructure stack','kubernetes','terraform','devops tooling','monitoring','grafana','prometheus'],
+      a:"His cloud and infra stack is <b>AWS, Docker, Kubernetes, Terraform, CI/CD, Grafana, Prometheus, Sumologic and Splunk</b>." },
+    { id:'databases', kw:['database','databases','sql database','postgres','mongo','opensearch','redis','nosql'],
+      a:"Database experience spans <b>PostgreSQL, MSSQL, MongoDB, OpenSearch and Redis</b>, including pgvector for vector embeddings." },
+    { id:'education', kw:['education','degree','university','school','msc','btech','bachelor','masters','studying','study','studied','major'],
+      a:"He's currently pursuing an <b>MSc in Computer Science (AI) at Western University</b> (Sep 2026 - Dec 2027), and holds a <b>B.Tech in Computer Science from Nirma University</b> (Aug 2018 - May 2022)." },
+    { id:'rag', kw:['rag','retrieval augmented','langchain','bedrock','vector embedding','pgvector','report automation'],
+      a:"He built a <b>RAG-powered chatbot</b> using LangChain and Amazon Bedrock to automate report generation, storing entity-specific vector embeddings in PostgreSQL with pgvector." },
+    { id:'pranalyzer', kw:['pr analyzer','pull request','claude code','ai agent','impact summary','post-merge regression'],
+      a:"He shipped an <b>AI-powered PR impact analyzer</b> built with Python and Claude Code that generates impact summaries and recommends targeted tests before merge, cutting post-merge regressions by 50% and pipeline time by 2 hours." },
+    { id:'migration', kw:['migration','fsx','s3 migration','500tb','data migration'],
+      a:"He led a <b>500TB Amazon FSx-to-S3 migration</b> using the Visitor and Factory design patterns in Java, reducing file-system failures from 10% to 2% and improving performance by 20%." },
+    { id:'opensearch', kw:['opensearch','zero downtime','zero-downtime','cluster upgrade'],
+      a:"He owned a <b>zero-downtime AWS OpenSearch cluster upgrade</b> across 6 production sites, delivering $150K in savings and a 30% performance improvement." },
+    { id:'charting', kw:['charting','chart engine','birst','visualization','data viz','angular project'],
+      a:"He launched a new <b>in-house charting engine for Birst in Angular</b>, shipping 10 new chart types in 5 months while maintaining 18 existing visualizations, now adopted across 6 Infor products." },
+    { id:'cicd', kw:['ci/cd','deployment pipeline','deployment time','eks','automation pipeline','terraform pipeline'],
+      a:"He automated a <b>CI/CD pipeline on AWS EKS</b> using Terraform and Bash, cutting deployment time by 85% (3-4 hours down to 30 minutes) across 7 production environments." },
+    { id:'docker', kw:['docker','containeriz','onboarding time','dev environment'],
+      a:"He <b>containerized the data platform's dev environment with Docker</b>, replacing VM-based setups and cutting developer onboarding time by 92%, from 12 hours to 1 hour." },
+    { id:'security', kw:['security','vulnerabilit','secrets manager','playwright migration'],
+      a:"He eliminated <b>10+ security vulnerabilities</b> across report-export and notification services by migrating Node.js workflows to Playwright and moving 100K+ customer passwords to AWS Secrets Manager." },
+    { id:'ga4', kw:['google analytics','ga4','oauth','rest api integration'],
+      a:"He owned end-to-end development of the <b>Google Analytics 4 connector</b>, building REST API integrations and custom OAuth auth, delivering the migration within 4 weeks of GA3's deprecation and retaining 10 customers." },
+    { id:'incidents', kw:['incident','production issue','on-call','mttr','root cause'],
+      a:"He resolved <b>25+ production incidents</b> through root-cause investigation and on-call debugging, cutting mean time to resolution by 25% and preventing recurrence." },
+    { id:'contact', kw:['contact','email','reach him','phone number','get in touch','reach out','how do i contact','message him'],
+      a:"You can reach him at <a href=\"mailto:vyomshah2327@gmail.com\">vyomshah2327@gmail.com</a> or +1 (226) 792-3768. He also replies to messages on <a href=\"https://www.linkedin.com/in/vyomshah45/\" target=\"_blank\" rel=\"noopener\">LinkedIn</a>." },
+    { id:'location', kw:['location','located','lives in','city','where is he based','where does he live','toronto','based in'],
+      a:"He's based in <b>Toronto, ON</b>." },
+    { id:'linkedin', kw:['linkedin'],
+      a:"Here's his <a href=\"https://www.linkedin.com/in/vyomshah45/\" target=\"_blank\" rel=\"noopener\">LinkedIn profile</a>." },
+    { id:'github', kw:['github','code samples','repositories','open source'],
+      a:"Here's his <a href=\"https://github.com/vyomshah2327\" target=\"_blank\" rel=\"noopener\">GitHub profile</a>." },
+    { id:'availability', kw:['available','hire him','looking for work','open to work','job search','opportunity'],
+      a:"Yes, he's <b>open to backend, cloud and infrastructure engineering roles</b>. Email is the fastest way to reach him." },
+    { id:'about', kw:['who is vyom','tell me about him','summary','about him','overview','introduce'],
+      a:"Vyom is a <b>backend/cloud software engineer and technical lead</b> with 4+ years scaling distributed systems and cloud infrastructure on AWS. He led a team of 9 engineers, delivered $550K+ in annual cloud savings, improved performance by up to 70%, and cut production failures from 16% to 2%. He's now pursuing an MSc in Computer Science (AI) at Western University." },
+    { id:'whyhire', kw:['why hire','why should i hire','strengths','what makes him stand out','biggest strength'],
+      a:"He pairs hands-on systems engineering (distributed pipelines, cloud migrations, zero-downtime upgrades) with proven technical leadership of a 9-person team, plus hands-on GenAI/LLM tooling experience, RAG systems, and an AI agent that automates PR review." },
+    { id:'practices', kw:['agile','scrum','jira','code review','system design','api design','best practices'],
+      a:"His day-to-day practices include <b>Git, Jira, Agile/Scrum, system design, code review, API design, AI-assisted coding and GenAI integration</b>." },
+    { id:'research', kw:['research','llm research','thesis','masters research','what is he researching'],
+      a:"His current research at Western University evaluates <b>LLM-based cloud infrastructure recommendations</b> against documented human engineering decisions, including methodologies for assessing LLM-generated technical recommendations." },
+    { id:'biggest', kw:['biggest achievement','proudest','most impressive','standout result','best result'],
+      a:"Probably the combination of leading a 9-person team while personally shipping the data ingestion pipeline that cut costs by $400K/year and processes 200M+ rows daily: both leadership and hands-on engineering at once." },
+{ id:'projects', kw:['project','projects','portfolio','case study','examples of his work','notable work'],
+    a:"He's shipped several notable projects: a <b>RAG-powered reporting assistant</b> (LangChain + Bedrock), an <b>AI PR impact analyzer</b> (Python + Claude Code), a <b>500TB cloud migration</b>, a <b>real-time data ingestion pipeline</b>, a <b>zero-downtime OpenSearch upgrade</b>, and an <b>in-house charting engine</b>. Ask about any one by name, or scroll to the Selected Work section." },
+  { id:'skills_overview', kw:['tech stack','skillset','skill set','skills','what tools does he use','technology stack','technologies he knows','programming skills','what can he do'],
+    a:"His stack spans <b>Java, Python, JavaScript, TypeScript, SQL</b> (languages), <b>Angular, Spring Boot, Django, Kafka, RabbitMQ</b> (frameworks/messaging), <b>AWS, Docker, Kubernetes, Terraform, Grafana, Prometheus</b> (cloud/infra), and <b>PostgreSQL, MongoDB, OpenSearch, Redis</b> (databases). Ask about any one category for specifics." },
+  { id:'certifications', kw:['certification','certified','certificate','cert he has'],
+    a:"He doesn't list formal certifications, but he has hands-on production experience with AWS, Kubernetes, Terraform and most of the stack those certifications cover. Happy to go into specifics if useful." },
+  { id:'otherframeworks', kw:['react','reactjs','vue','vuejs','next.js','svelte'],
+    a:"Not specifically; his frontend framework experience is with <b>Angular</b>, where he led development of a charting engine shipping 10 new chart types across 6 Infor products. His background doesn't mention React, Vue or similar." },
+  { id:'experience_overview', kw:['work experience','overall experience','professional experience','his background','career history','job history','work history'],
+    a:"He has <b>4+ years</b> of backend and cloud engineering experience at Infor, progressing from Associate Software Engineer to Team Lead, and is now a Research Assistant at Western University. Ask about a specific role, project, or skill for more detail." }
+  ];
+
+var GREETINGS = ['hi','hello','hey','yo','sup','good morning','good afternoon','good evening'];
+var THANKS = ['thanks','thank you','thx','appreciate it','cheers'];
+
+var STARTER_CHIPS = [
+  "What's his current role?",
+  "What's his biggest cost saving?",
+  "What's his tech stack?",
+  "Is he open to new roles?"
+];
+
+KB.forEach(function(e){
+  var seen = {};
+  tokenize(e.kw.join(' ') + ' ' + stripTags(e.a)).forEach(function(t){ seen[t] = true; });
+  e._tokens = Object.keys(seen);
+});
+
+function matchKB(raw){
+  var q = norm(raw);
+  if(!q) return null;
+  for(var g=0; g<GREETINGS.length; g++){ if(q === GREETINGS[g] || q.indexOf(GREETINGS[g]) === 0) return {greeting:true}; }
+  for(var t=0; t<THANKS.length; t++){ if(q.indexOf(THANKS[t]) !== -1) return {thanks:true}; }
+
+  var qTokens = tokenize(raw);
+  var best = null, bestScore = 0;
+  for(var i=0;i<KB.length;i++){
+    var entry = KB[i], score = 0;
+    for(var k=0;k<entry.kw.length;k++){
+      var kw = entry.kw[k];
+      if(q.indexOf(kw) !== -1){
+        score += (kw.indexOf(' ') !== -1 ? 4 : 2);
+      }
+    }
+    for(var ti=0; ti<qTokens.length; ti++){
+      var w = qTokens[ti];
+      for(var c=0;c<entry._tokens.length;c++){
+        if(w === entry._tokens[c]){
+          score += (w.length >= 6 ? 2 : 1);
+          break;
+        }
+      }
+    }
+    if(score > bestScore){ bestScore = score; best = entry; }
+  }
+  return bestScore >= 2 ? best : null;
+}
+
+
+  var chatLog = document.getElementById('chatLog');
+  var chatChips = document.getElementById('chatChips');
+  var chatForm = document.getElementById('chatForm');
+  var chatInput = document.getElementById('chatInput');
+  var chatPanel = document.getElementById('chatPanel');
+  var chatLauncher = document.getElementById('chatLauncher');
+  var chatClose = document.getElementById('chatClose');
+  var hasGreeted = false;
+
+  function scrollLog(){ chatLog.scrollTop = chatLog.scrollHeight; }
+
+  function addMsg(text, who){
+    var row = document.createElement('div');
+    row.className = 'chat-msg ' + who;
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = text;
+    if(who === 'bot'){
+      var av = document.createElement('div');
+      av.className = 'chat-avatar';
+      av.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M8 15c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5"/></svg>';
+      row.appendChild(av);
+    }
+    row.appendChild(bubble);
+    chatLog.appendChild(row);
+    scrollLog();
+  }
+
+  function addTyping(){
+    var row = document.createElement('div');
+    row.className = 'chat-msg bot';
+    row.id = 'typingRow';
+    var av = document.createElement('div');
+    av.className = 'chat-avatar';
+    av.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><path d="M8 15c1.2 1 2.6 1.5 4 1.5s2.8-.5 4-1.5"/></svg>';
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = '<span class="typing-dots"><span></span><span></span><span></span></span>';
+    row.appendChild(av); row.appendChild(bubble);
+    chatLog.appendChild(row);
+    scrollLog();
+  }
+  function removeTyping(){
+    var r = document.getElementById('typingRow');
+    if(r) r.remove();
+  }
+
+  function respond(userText){
+    addMsg(escapeHtml(userText), 'user');
+    chatInput.value = '';
+    addTyping();
+    var delay = reduced ? 50 : (420 + Math.random()*500);
+    setTimeout(function(){
+      removeTyping();
+      var result = matchKB(userText);
+      if(result && result.greeting){
+        addMsg("Hey! I'm a little Q&amp;A assistant trained only on Vyom's resume. Ask me about his experience, skills, projects, education, or how to reach him.", 'bot');
+      } else if(result && result.thanks){
+        addMsg("Anytime! Anything else you'd like to know about his background?", 'bot');
+      } else if(result){
+        addMsg(result.a, 'bot');
+      } else {
+        addMsg("I don't have that in Vyom's resume. Try asking about his <b>experience</b>, <b>skills</b>, <b>projects</b>, <b>education</b>, or how to <b>contact</b> him, or email him directly at <a href=\"mailto:vyomshah2327@gmail.com\">vyomshah2327@gmail.com</a>.", 'bot');
+      }
+    }, delay);
+  }
+
+  function escapeHtml(s){
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function renderChips(){
+    chatChips.innerHTML = '';
+    STARTER_CHIPS.forEach(function(q){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chat-chip';
+      b.textContent = q;
+      b.addEventListener('click', function(){ respond(q); });
+      chatChips.appendChild(b);
+    });
+  }
+  renderChips();
+
+  function openChat(){
+    chatPanel.classList.add('open');
+    chatPanel.setAttribute('aria-hidden','false');
+    chatLauncher.setAttribute('aria-expanded','true');
+    if(!hasGreeted){
+      hasGreeted = true;
+      setTimeout(function(){
+        addMsg("Hi, I'm Vyom's resume assistant. Ask me anything about his experience, skills, or projects, or tap a suggestion below.", 'bot');
+      }, 250);
+    }
+    setTimeout(function(){ chatInput.focus(); }, 300);
+  }
+  function closeChat(){
+    chatPanel.classList.remove('open');
+    chatPanel.setAttribute('aria-hidden','true');
+    chatLauncher.setAttribute('aria-expanded','false');
+  }
+
+  chatLauncher.addEventListener('click', function(){
+    var isOpen = chatPanel.classList.contains('open');
+    if(isOpen) closeChat(); else openChat();
+  });
+  chatClose.addEventListener('click', closeChat);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && chatPanel.classList.contains('open')) closeChat();
+  });
+
+  chatForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = chatInput.value.trim();
+    if(!v) return;
+    respond(v);
+  });
+})();
+</script>
+</body>
+</html>
