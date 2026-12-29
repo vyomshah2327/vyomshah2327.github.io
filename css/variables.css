@@ -1,0 +1,116 @@
+/* ==========================================================================
+   DESIGN TOKENS
+   Back to the original "Control Room" look: a dark, deep indigo-
+   charcoal theme (default) with a teal + amber duotone, plus a real
+   light theme via the toggle. Everything downstream reads these
+   custom properties — never hardcode a color, radius, spacing or
+   easing value in component CSS.
+
+   Color convention (for predictable, learnable UI):
+     --accent (teal)  = INTERACTIVE. Anything clickable/actionable:
+                links, primary buttons, active nav, focus rings, the
+                chat FAB/send button, hover states on controls.
+     --highlight (amber) = EMPHASIS, not an affordance. Brand mark,
+                stat numbers, section eyebrows, badges, highlighted
+                words — things to *notice*, not click.
+     --danger   = status/error only.
+   ========================================================================== */
+:root{
+  /* ---- type ---- */
+  --font-display: "Big Shoulders Display", sans-serif;
+  --font-body: "Source Sans 3", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", monospace;
+
+  --fs-xs: clamp(.72rem, .68rem + .2vw, .78rem);
+  --fs-sm: clamp(.85rem, .82rem + .15vw, .92rem);
+  --fs-base: clamp(1rem, .97rem + .15vw, 1.06rem);
+  --fs-md: clamp(1.15rem, 1.1rem + .3vw, 1.3rem);
+  --fs-lg: clamp(1.4rem, 1.3rem + .6vw, 1.8rem);
+  --fs-xl: clamp(2rem, 1.7rem + 1.4vw, 2.8rem);
+  --fs-hero: clamp(3.2rem, 2.2rem + 5.5vw, 7rem);
+
+  /* ---- spacing scale (4px base) ---- */
+  --sp-1: .25rem;
+  --sp-2: .5rem;
+  --sp-3: .75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 2.75rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+  --sp-10: 8.5rem;
+
+  /* ---- radii / shadows ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 6px 20px -10px rgba(0,0,0,.45);
+  --shadow-md: 0 16px 40px -16px rgba(0,0,0,.55);
+  --shadow-lg: 0 28px 70px -22px rgba(0,0,0,.65);
+
+  /* ---- motion ---- */
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-in-out: cubic-bezier(.65,0,.35,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+  --dur-fast: .18s;
+  --dur-base: .32s;
+  --dur-slow: .6s;
+
+  /* ---- z-index scale ---- */
+  --z-base: 1;
+  --z-nav: 100;
+  --z-drawer: 110;
+  --z-cursor: 120;
+  --z-fab: 95;
+  --z-panel: 96;
+  --z-toast: 200;
+
+  /* ---- layout ---- */
+  --rail-w: 96px;
+  --content-max: 980px;
+  --wide-max: 1120px;
+
+  /* ---- color: dark "control room" (default) ---- */
+  --bg: #0c1018;
+  --bg-raised: #121829;
+  --surface: #171f33;
+  --surface-2: #1d2740;
+  --border: #2a3449;
+  --border-soft: #202a40;
+  --text: #eef1f7;
+  --text-dim: #aab3c5;
+  --text-faint: #717ba0;
+  --highlight: #f0a93e;
+  --highlight-dim: #a8762c;
+  --highlight-soft: rgba(240,169,62,.14);
+  --accent: #46d9c0;
+  --accent-dim: #2b8f7f;
+  --accent-soft: rgba(70,217,192,.14);
+  --danger: #e8614f;
+  --overlay: rgba(6,8,14,.72);
+  color-scheme: dark;
+}
+
+/* ---- light theme override ---- */
+[data-theme="light"]{
+  --bg: #f4f2ec;
+  --bg-raised: #ffffff;
+  --surface: #fbfaf6;
+  --surface-2: #f0ede3;
+  --border: #ddd6c6;
+  --border-soft: #e6e1d2;
+  --text: #171a22;
+  --text-dim: #4b5165;
+  --text-faint: #848c9f;
+  --highlight: #b8711e;
+  --highlight-dim: #8a5414;
+  --highlight-soft: rgba(184,113,30,.1);
+  --accent: #0f8d79;
+  --accent-dim: #0b6456;
+  --accent-soft: rgba(15,141,121,.1);
+  --danger: #c4392a;
+  --overlay: rgba(244,242,236,.78);
+  color-scheme: light;
+}

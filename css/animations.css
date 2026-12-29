@@ -1,0 +1,84 @@
+/* ==========================================================================
+   ANIMATIONS — keyframes + scroll-reveal/stagger utilities
+   ========================================================================== */
+@keyframes pulse{
+  0%,100%{ box-shadow:0 0 0 3px var(--accent-soft); }
+  50%{ box-shadow:0 0 0 7px rgba(70,217,192,.05); }
+}
+@keyframes blink{ 50%{ opacity:0; } }
+@keyframes shine{
+  0%{ left:-120%; }
+  100%{ left:140%; }
+}
+@keyframes tdot{
+  0%,60%,100%{ opacity:.3; transform: translateY(0); }
+  30%{ opacity:1; transform: translateY(-3px); }
+}
+@keyframes msgIn{ to{ opacity:1; transform:none; } }
+@keyframes cuescroll{
+  0%{ opacity:0; transform: translate(-50%,0); }
+  30%{ opacity:1; }
+  100%{ opacity:0; transform: translate(-50%,14px); }
+}
+@keyframes floatY{
+  0%,100%{ transform: translateY(0); }
+  50%{ transform: translateY(-10px); }
+}
+@keyframes spinSlow{
+  to{ transform: rotate(360deg); }
+}
+
+/* ---------- scroll reveal ---------- */
+.reveal{
+  opacity:0; transform: translateY(44px) scale(.96);
+  transition: opacity .8s var(--ease-out), transform .8s var(--ease-out);
+  will-change: transform, opacity;
+}
+.reveal.in{ opacity:1; transform:none; }
+.reveal.d1{ transition-delay:.1s; }
+.reveal.d2{ transition-delay:.2s; }
+.reveal.d3{ transition-delay:.3s; }
+.reveal.d4{ transition-delay:.4s; }
+.reveal.d5{ transition-delay:.5s; }
+.reveal.d6{ transition-delay:.6s; }
+
+/* ---------- skill pill stagger ---------- */
+.chip-row .chip{ opacity:0; transform: translateY(16px) scale(.92); transition: opacity .5s var(--ease-out), transform .5s var(--ease-out), background .18s, border-color .18s, color .18s; }
+.chip-row.in .chip{ opacity:1; transform:none; }
+.chip-row.in .chip:nth-child(1){ transition-delay:.02s; }
+.chip-row.in .chip:nth-child(2){ transition-delay:.06s; }
+.chip-row.in .chip:nth-child(3){ transition-delay:.1s; }
+.chip-row.in .chip:nth-child(4){ transition-delay:.14s; }
+.chip-row.in .chip:nth-child(5){ transition-delay:.18s; }
+.chip-row.in .chip:nth-child(6){ transition-delay:.22s; }
+.chip-row.in .chip:nth-child(7){ transition-delay:.26s; }
+.chip-row.in .chip:nth-child(8){ transition-delay:.3s; }
+.chip-row.in .chip:nth-child(9){ transition-delay:.34s; }
+
+/* ---------- magnetic hover (applied via JS transform, class just marks target) ---------- */
+.magnetic{ transition: transform .25s var(--ease-spring); }
+
+/* ---------- hero float accents ---------- */
+.hero-parallax .orb{ animation: floatY 9s ease-in-out infinite; }
+.hero-parallax .orb.teal{ animation-duration: 11s; animation-delay: -3s; }
+
+/* ---------- hard requirement: respect reduced motion everywhere ---------- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal{ opacity:1 !important; transform:none !important; }
+  .chip-row .chip{ opacity:1 !important; transform:none !important; }
+  .hero-parallax .orb{ animation:none !important; }
+  .caret{ animation:none !important; opacity:1; }
+}
+html.reduced-motion *, html.reduced-motion *::before, html.reduced-motion *::after{
+  animation-duration:.001ms !important;
+  animation-iteration-count:1 !important;
+  transition-duration:.001ms !important;
+}
+html.reduced-motion .reveal{ opacity:1 !important; transform:none !important; }
+html.reduced-motion .chip-row .chip{ opacity:1 !important; transform:none !important; }

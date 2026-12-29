@@ -1,0 +1,39 @@
+/* ==========================================================================
+   RESPONSIVE — tablet & mobile breakpoint overrides
+   Desktop-first base lives in the component files; this file only holds
+   breakpoint-specific structural changes.
+   ========================================================================== */
+
+/* ---------- tablet (<=1024px) ---------- */
+@media (max-width:1024px){
+  .about-grid{ grid-template-columns: 1fr; gap: var(--sp-6); }
+  .work-grid{ grid-template-columns: repeat(2,1fr); }
+}
+
+/* ---------- small tablet / large phone (<=860px) handled mostly in components.css for nav ---------- */
+@media (max-width:860px){
+  .metric-grid{ grid-template-columns: repeat(2,1fr); }
+}
+
+/* ---------- phones (<=760px) ---------- */
+@media (max-width:760px){
+  .edu-grid{ grid-template-columns: 1fr; }
+  .wrap, .wrap-wide{ padding: 0 var(--sp-5); }
+}
+
+/* ---------- small phones (<=640px) ---------- */
+@media (max-width:640px){
+  .wrap, .wrap-wide{ padding:0 20px; }
+  section{ padding: var(--sp-8) 0; }
+  .hero-stats{ grid-template-columns: repeat(2,1fr); }
+  .work-grid{ grid-template-columns: 1fr; }
+  .skills-grid{ grid-template-columns: 1fr; }
+  .timeline{ padding-left:26px; }
+  .tlitem::before{ left:-32px; }
+  .hero-name{ font-size: clamp(2.6rem, 2rem + 8vw, 4.5rem); }
+}
+
+/* ---------- very small (<=460px) ---------- */
+@media (max-width:460px){
+  .metric-grid{ grid-template-columns: 1fr; }
+}

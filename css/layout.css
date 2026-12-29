@@ -1,0 +1,62 @@
+/* ==========================================================================
+   LAYOUT — containers, grid system, section scaffolding, side rail shell
+   ========================================================================== */
+.wrap{ max-width: var(--content-max); margin:0 auto; padding: 0 var(--sp-6); }
+.wrap-wide{ max-width: var(--wide-max); margin:0 auto; padding: 0 var(--sp-6); }
+
+main{ margin-left: var(--rail-w); min-height:100vh; }
+
+section{ padding: var(--sp-10) 0; position:relative; }
+section:first-of-type{ padding-top:0; }
+section + section{ border-top: 1px solid transparent; }
+
+.section-tint{
+  background: var(--bg-raised);
+  border-top:1px solid var(--border-soft);
+  border-bottom:1px solid var(--border-soft);
+}
+
+.eyebrow{
+  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing:.14em;
+  text-transform:uppercase; color: var(--highlight-dim); display:flex; align-items:center;
+  gap:10px; margin:0 0 var(--sp-5);
+}
+.eyebrow::before{ content:""; width:28px; height:1px; background: var(--highlight-dim); }
+.eyebrow .idx{ color: var(--text-faint); }
+
+.sectitle{
+  font-size: var(--fs-xl);
+  margin:0 0 var(--sp-7);
+  letter-spacing:.005em;
+  text-wrap: balance;
+  color: var(--text);
+}
+
+/* ---------- about ---------- */
+.about-grid{ display:grid; grid-template-columns: 1.4fr 1fr; gap: var(--sp-8); align-items:start; }
+.about-copy p{
+  color: var(--text-dim); font-size: var(--fs-md); margin:0 0 var(--sp-5);
+  text-align: justify; text-justify: inter-word; hyphens: auto;
+}
+
+/* ---------- metrics ---------- */
+.metric-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap: var(--sp-5); }
+
+/* ---------- work ---------- */
+.work-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap: var(--sp-5); }
+
+/* ---------- skills ---------- */
+.skills-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap: var(--sp-6) var(--sp-8); }
+
+/* ---------- education ---------- */
+.edu-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); }
+
+/* ---------- contact ---------- */
+#contact{ text-align:center; }
+#contact .eyebrow{ justify-content:center; }
+#contact .eyebrow::before{ display:none; }
+.contact-copy{ color: var(--text-dim); font-size: var(--fs-md); max-width:580px; margin:0 auto var(--sp-7); }
+.contact-ctas{ display:flex; flex-wrap:wrap; justify-content:center; gap: var(--sp-4); margin-bottom: var(--sp-9); }
+
+footer{ border-top:1px solid var(--border-soft); padding: var(--sp-6) 0; text-align:center; }
+footer p{ font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-faint); }
