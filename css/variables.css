@@ -69,8 +69,11 @@
 
   /* ---- layout ---- */
   --rail-w: 96px;
-  --content-max: 980px;
-  --wide-max: 1120px;
+  /* Fluid instead of a fixed narrow cap, so the content column actually
+     uses the space next to the side-rail on wide monitors instead of
+     floating in the middle with large dead margins on both sides. */
+  --content-max: min(1280px, 94%);
+  --wide-max: min(1500px, 96%);
 
   /* ---- color: dark "control room" (default) ---- */
   --bg: #0c1018;
